@@ -238,7 +238,7 @@ public actor Screen {
         CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.7] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { throw ToolError("Couldn't make a picture.") }
         needsRefresh = false
-        picture = (area.origin, scale, size)
+        picture = (area.origin, Double(scale), size)
         return data as Data
     }
 
