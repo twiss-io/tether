@@ -60,4 +60,5 @@ jobs:
       - run: npm test --prefix relay
       - run: node art/bundle.mjs && node art/check.mjs
         working-directory: website
+      - run: node scripts/check-extension.mjs
       - run: scripts/build-site.sh

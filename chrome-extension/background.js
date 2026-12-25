@@ -75,10 +75,13 @@ async function run(m) {
       let born = null;
       const watch = (n) => { if (n.openerTabId === t.id) born = n.id; };
       chrome.tabs.onCreated.addListener(watch);
-      const done = await inPage(t.id, m.do === "click" ? clickThing : typeThing, m.ref, m.was, m.text || "", !!m.enter);
-      if (done.error) { chrome.tabs.onCreated.removeListener(watch); throw new Error(done.error); }
-      await new Promise((r) => setTimeout(r, 400));
-      chrome.tabs.onCreated.removeListener(watch);
+      try {
+        const done = await inPage(t.id, m.do === "click" ? clickThing : typeThing, m.ref, m.was, m.text || "", !!m.enter);
+        if (done.error) throw new Error(done.error);
+        await new Promise((r) => setTimeout(r, 400));
+      } finally {
+        chrome.tabs.onCreated.removeListener(watch);
+      }
       if (born !== null) await remember(born);
       await settled(born ?? t.id);
       return { tab: born ?? t.id };
@@ -159,7 +162,15 @@ function describe(ref) {
   const searchy = (x) => /\bsearch\b|^q$/.test((x || "").toLowerCase());
   const search = (field || submits) && (e.type === "search" || e.getAttribute("role") === "searchbox" || form?.getAttribute("role") === "search" || !!e.closest("[role=search]") || searchy(name) || searchy(e.name)) && (!form || form.method === "get");
   let scheme = "";
-  if (e.href) { try { const p = new URL(e.href).protocol; if (!["http:", "https:", "javascript:", "blob:"].includes(p)) scheme = p; } catch {} }
+  // Only ordinary web URLs can follow the normal web-click policy.
+  // Pass every other scheme to the Mac for an explicit decision.
+  const href = e.closest("a[href],area[href]")?.getAttribute("href") ?? e.href;
+  if (href != null) {
+    try {
+      const protocol = new URL(href, document.baseURI).protocol;
+      if (protocol !== "http:" && protocol !== "https:") scheme = protocol;
+    } catch { scheme = "invalid"; }
+  }
   return { name, role: T.role(e), submits, field, search, download: e.hasAttribute("download"), scheme, mark: T.mark(e),
            secret: field && (e.type === "password" || /password|passcode|one-time-code|\botp\b|cc-|card ?number|cardnumber|\bcvv\b|\bcvc\b|security code|\bpin\b/.test(about)) };
 }

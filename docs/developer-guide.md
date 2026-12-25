@@ -95,6 +95,7 @@ Use a physical phone for microphone, camera, Local Network, Control Centre, push
 ```sh
 npm ci --prefix relay
 npm test --prefix relay
+node scripts/check-extension.mjs
 swift test --no-parallel
 swift test --filter refreshingPairingDuringApproval
 swift test --filter fileExchangePairedRoundTrip
@@ -159,7 +160,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site
 
 Open `http://127.0.0.1:8080/`. The mountain scene and Orbit fallback are local assets. The live mark uses a custom shader, lathed star, ring and satellite. The rendering loop follows the display clock and pauses offscreen. Scrolling drives the conversation, presentation and file transfer. The phone demo uses sample data without microphone or device access.
 
-For performance testing, serve `website` locally instead of `build/site` and open `/art/performance.html` in a foreground tab. The harness reports animation-frame callbacks, WebGL draw cadence, 95th-percentile frame spacing, final slide index and horizontal overflow. Check both wide and narrow layouts. A frame callback rate is a diagnostic, not a guarantee that every frame was presented. Repeat with Reduce Motion and WebGL unavailable.
+For performance testing, serve `website` locally instead of `build/site` and open `/art/performance.html` in a foreground tab. The harness reports animation-frame callbacks, WebGL draw cadence, 95th-percentile frame spacing, final slide index and horizontal overflow. Check both wide and narrow layouts. Frame callbacks measure scheduling cadence. The display may present fewer frames. Repeat with Reduce Motion and WebGL unavailable.
 
 After editing `website/orbit.js`, rebuild the browser artifact and check the source meshes. The local offline bundle is generated for tests and the poster tool.
 

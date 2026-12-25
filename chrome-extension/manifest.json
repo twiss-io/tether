@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tether for Chrome",
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "Lets Tether on this Mac use web pages when you ask from your phone.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn4V2aDrPhj/XVfr/OL2RnJhDbKAX+hOputryq7TekMhHiIkaeZXPBP2RJ3uDALtZqwKFcMUG6LOiboGeoTxXK7ittsI20L5VNR7+RK95/fODYSr7ihp4AGH7KhgXxoYyCGlc3GnfZkKpVeXrtKJJXACHSyjzzlXBav84Tft3ycwvNfRvKb1khoGMRDAxvUwUjqcGIMAVCIEgjpuLMQgxNqIHli+ZvBrbi9D/l0yXIMzqWZ5U09GvMuUsRKNLTR9BQ9n8cHMyLCPcOyhSdPVO3vRdL0AMp34oGqd5adhUAm3/cm4s7D3lMaejXaQlK9hSB+U5hKcNVBTVvwEQr4LsOwIDAQAB",
   "minimum_chrome_version": "120",

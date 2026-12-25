@@ -250,3 +250,14 @@ func everythingElseGoesToClaude(_ text: String) {
     #expect(p.parse("Hey data open Google Chrome") == .openApp("Google Chrome"))
     #expect(p.parse("Hi Tyler, pause the music") == .media(.pause))
 }
+
+@Test func webLinksRequireKnownSchemes() {
+    for scheme in ["invalid", "data:", "javascript:", "blob:", "file:", "unknown:"] {
+        let link = WebThing(name: "Read", role: "link", scheme: scheme)
+        guard case .refuse = WebGuard.click(link) else { Issue.record("Unexpected scheme permitted: \(scheme)"); continue }
+    }
+    for scheme in ["mailto:", "tel:"] {
+        let link = WebThing(name: "Contact", role: "link", scheme: scheme)
+        guard case .ask = WebGuard.click(link) else { Issue.record("Missing contact confirmation"); continue }
+    }
+}
