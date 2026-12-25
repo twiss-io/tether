@@ -1,0 +1,9 @@
+#!/bin/sh
+# Fake `claude -p`: asks for approval through the helper's hook socket, then answers based on the reply.
+echo '{"type":"system","subtype":"init","session_id":"sess-1"}'
+echo '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"rm x"}}]}}'
+REPLY=$(printf '{"requestId":"%s","toolName":"Bash","summary":"rm x","detail":"rm x"}\n' "$TETHER_REQUEST" | nc -U "$TETHER_SOCKET")
+case "$REPLY" in
+  *true*) echo '{"type":"result","subtype":"success","is_error":false,"result":"Removed x"}' ;;
+  *) echo '{"type":"result","subtype":"success","is_error":false,"result":"Not allowed"}' ;;
+esac

@@ -1,0 +1,5 @@
+#!/bin/sh
+echo '{"type":"thread.started","thread_id":"t-1"}'
+echo '{"type":"item.started","item":{"id":"1","type":"command_execution","command":"/bin/zsh -lc ls","status":"in_progress"}}'
+echo '{"type":"item.completed","item":{"id":"2","type":"agent_message","text":"All done"}}'
+echo '{"type":"turn.completed","usage":{}}'

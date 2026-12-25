@@ -1,0 +1,95 @@
+name: Tether
+options:
+  bundleIdPrefix: io.tethermac
+  deploymentTarget:
+    iOS: "26.0"
+packages:
+  TetherKit:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Tether:
+    type: application
+    platform: iOS
+    sources: [Tether]
+    dependencies:
+      - target: TetherWidgets
+        embed: true
+      - package: TetherKit
+        product: RemoteClient
+      - package: TetherKit
+        product: RemoteCore
+    info:
+      path: Tether/Info.plist
+      properties:
+        TetherWidgetGroup: $(AppIdentifierPrefix)io.tethermac.widget-status
+        CFBundleDisplayName: Tether
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio]
+        TetherPushEnvironment: $(TETHER_PUSH_ENV)
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        BGTaskSchedulerPermittedIdentifiers: [io.tethermac.app.job]
+        NSLocalNetworkUsageDescription: Tether connects to your paired Mac over your network.
+        NSBonjourServices: [_tethermac._tcp]
+        NSMicrophoneUsageDescription: Talk to your Mac. Your voice is turned into text on this iPhone.
+        NSSpeechRecognitionUsageDescription: Your words are recognised on this iPhone, then sent to your Mac as text.
+        NSCameraUsageDescription: Scan the pairing code shown on your Mac.
+        CFBundleURLTypes:
+          - CFBundleURLName: io.tethermac.pair
+            CFBundleURLSchemes: [tether]
+    settings:
+      base:
+        TETHER_APP_ENTITLEMENTS: WidgetStatus.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(TETHER_APP_ENTITLEMENTS)
+        PRODUCT_BUNDLE_IDENTIFIER: io.tethermac.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+  TetherWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - TetherWidgets
+      - Tether/Surfaces
+    info:
+      path: TetherWidgets/Info.plist
+      properties:
+        TetherWidgetGroup: $(AppIdentifierPrefix)io.tethermac.widget-status
+        CFBundleDisplayName: Tether
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: WidgetStatus.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: io.tethermac.app.widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) TETHER_WIDGETS"
+  TetherUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TetherUITests]
+    dependencies:
+      - target: Tether
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.tethermac.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Tether:
+    build:
+      targets:
+        Tether: all
+        TetherUITests: [test]
+    test:
+      targets: [TetherUITests]

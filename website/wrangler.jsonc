@@ -1,0 +1,8 @@
+{
+  "name": "twiss-tether-site",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tether.twiss.app", "custom_domain": true }],
+  "assets": { "directory": "../build/site", "html_handling": "auto-trailing-slash" }
+}

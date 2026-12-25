@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tether — Your Mac, within reach.</title>
+<meta name="description" content="Control your Mac from your iPhone. Talk to it, see the desktop, move files and follow coding jobs. Open source from Twiss.">
+<link rel="canonical" href="https://tether.twiss.app/">
+<meta name="theme-color" content="#07080a">
+<meta property="og:title" content="Tether — Your Mac, within reach.">
+<meta property="og:description" content="Ask your Mac to open a file. Check it live. Take it with you.">
+<meta property="og:image" content="https://tether.twiss.app/horizon.webp">
+<link rel="icon" href="orbit.svg"><link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="draw.css"><script defer src="draw.js"></script>
+<script defer src="site.js?v=7"></script>
+<link rel="stylesheet" href="remote.css?v=7"><script defer src="remote.js?v=7"></script>
+<link rel="preload" href="chrome.webp" as="image">
+<script defer src="vendor/orbit.min.js?v=7"></script>
+</head>
+<body>
+<header><a class="brand" href="#home"><img src="orbit.svg" alt="">Tether</a>
+<nav><a href="#story">How it works</a><a href="#remote">Live control</a><a href="#explore">Features</a><a href="#questions">FAQ</a><a href="https://github.com/twiss-io/tether">GitHub ↗</a></nav>
+<a class="pill" href="setup.html">Get started <span>↗</span></a></header>
+<main>
+<section id="home" class="hero">
+<img class="sky" src="horizon.webp" alt="" fetchpriority="high">
+<div class="trails" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="sculpture" aria-hidden="true"><img src="chrome.webp" fetchpriority="high" alt=""><canvas></canvas></div>
+<div class="intro">
+<div class="edition">Open source &nbsp; / &nbsp; macOS + iOS</div>
+<h1><span>Your Mac,</span><span>within reach.</span></h1>
+<p>Control your Mac from your iPhone.<br>Ask by voice, see the screen live<br class="wide"> or bring a file with you.</p>
+<a class="pill primary" href="#story">See how it works <span>↓</span></a>
+<a class="try" href="phone.html">Try the demo ↗</a>
+</div>
+<div class="base"><a href="#story"><i></i> Scroll to explore</a><button class="replay" onclick="launchTether(document.body)">↻ &nbsp; Replay intro</button></div>
+</section>
+<section id="story">
+<div class="sticky">
+<div class="transmission" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="chapters" aria-live="polite">
+<div class="eyebrow">How it works <b id="number">01 / 03</b></div>
+<article><h2>You’re already<br>on the train.</h2><p>The meeting starts in ten minutes. The latest deck is somewhere on your Mac at home. Your Mac is awake, with Away from Home set up. Ask for the deck from your iPhone.</p></article>
+<article hidden><h2>Let your Mac<br>find it.</h2><p>Tether sends your words to your paired Mac. Your chosen assistant finds Northbound.key and opens it in Keynote. Follow the progress from your phone.</p></article>
+<article hidden><h2>See it for<br>yourself.</h2><p>Open the live screen to check the cover slide. Pinch to zoom, or switch on Control to make that last edit before you arrive.</p></article>
+<div class="steps"><button aria-label="On the train" aria-pressed="true"></button><button aria-label="Find the file"></button><button aria-label="Check the deck"></button></div>
+</div>
+<div class="device" aria-label="Illustration of a Tether conversation">
+<div class="island"></div><div class="devicebar">☰ <strong>MacBook Pro <small>● Connected</small></strong> <span>＋</span></div>
+<div class="screen"><div class="badge"><img src="orbit.svg" alt=""></div><strong>Listening…</strong><div class="wave"></div></div>
+<div class="bubble">Open the Northbound presentation.</div>
+<div class="reply"><strong><img src="orbit.svg" alt=""> Tether</strong>Opened Northbound.key in Keynote.</div>
+<div class="slide">Northbound<small>Studio review &nbsp; / &nbsp; 2026</small></div>
+<div class="field">Ask your Mac <b>↑</b></div>
+</div></div></section>
+<section id="remote">
+<div class="journey">
+<div class="vista">
+<div class="range" aria-hidden="true"></div>
+<div class="remotehead"><div class="eyebrow">Live screen &nbsp; / &nbsp; Scroll to explore ↓</div>
+<h2>One tap here. <br>A click back home.</h2></div>
+<div class="stage" role="img" aria-label="Simulated MacBook and iPhone mirroring the same presentation. The phone zooms in, then takes control and advances the slides.">
+<div class="laptop"><div class="macview"></div><div class="macstate">Viewing</div></div>
+<div class="handset">
+<div class="phonebar"><span>×</span><span class="session">View only</span><span class="magnify">Zoom</span></div>
+<div class="mirror"></div>
+</div>
+</div>
+<div class="tips"><div class="counter"><span class="caption">01 / 05</span><div class="timeline"></div><span>Simulation</span></div>
+<p class="advice">Your iPhone mirrors the Mac. In View only, your desktop stays untouched.</p></div>
+</div></div>
+<div class="guide">
+<div><b>01 &nbsp; Allow capture</b><p>On your Mac, open Tether → Settings → Permissions. Allow Screen Recording in macOS and reopen Tether. Allow Accessibility for clicks and typing.</p></div>
+<div><b>02 &nbsp; See your desktop</b><p>Open the Screen tab on iPhone. Pick a display if you have several. Pinch to zoom or tap Fit. Viewing starts without mouse or keyboard control.</p></div>
+<div><b>03 &nbsp; Take control</b><p>Tap View only. Use Touch to click directly or Trackpad to move the pointer. Scroll with two fingers and tap the keyboard to type. Close the viewer to end the stream.</p></div>
+</div>
+</section>
+<section class="transfer" id="transfer">
+<div class="sendcopy reveal"><div class="eyebrow">Files &amp; clipboard</div>
+<h2>Take the deck<br>with you.</h2>
+<p>The next stop is yours. Open Files on your iPhone and save a PDF from the folder you shared on your Mac. You can open it even after the train loses signal.</p>
+<p>Need the meeting link too? Copy text from one clipboard to the other. You choose when and in which direction.</p>
+<a class="try" href="https://github.com/twiss-io/tether/blob/main/docs/user-guide.md#files-and-clipboard">Set up sharing ↗</a></div>
+<div class="crossing" role="img" aria-label="Illustration of Northbound.pdf moving from a shared Mac folder to the iPhone Files app">
+<div class="print"><small>STUDIO REVIEW &nbsp; / &nbsp; 01</small><strong>Northbound</strong><img src="orbit.svg" alt=""></div>
+<div class="transit"><span>Mac</span><div><i></i></div><span>iPhone</span></div>
+<div class="fileline"><span>Northbound.pdf</span> <span>2.4 MB</span></div></div>
+</section>
+<section id="explore">
+<div class="reveal"><div class="eyebrow">Features</div><h2>What would you<br>like to do?</h2></div>
+<div class="demo reveal">
+<div class="tabs"><button aria-pressed="true">Arrange windows</button><button>Run a coding job</button><button>Start a routine</button></div>
+<div class="play" aria-live="polite">
+<div><h3></h3><p></p></div>
+<div class="display"><div class="desktop"></div><div class="command"></div></div>
+</div></div></section>
+<section class="more"><div class="eyebrow">Everyday tools</div><h2>Keep going between devices.</h2>
+<div class="guide"><div><b>Pick up a conversation</b><p>Turn on chat history sync for a paired phone to see completed Mac chat text. Pin, rename or archive a shared chat on either device. Screenshots and coding logs stay separate.</p></div>
+<div><b>Watch a job from your Lock Screen</b><p>Live Activities show progress and pending questions. Add a shortcut for Talk or Screen, or start Tether from the Action Button on supported iPhones.</p></div>
+<div><b>Let your Mac watch for changes</b><p>Ask “Watch my downloads” or “Tell me when a coding job fails.” Review triggers in Automations. Private Mode pauses remote connections, voice and automations.</p></div></div></section>
+<section class="privacy"><div class="reveal"><div class="eyebrow">Privacy &amp; control</div><h2>Your call.</h2><p>Your iPhone turns speech into text on device. Choose which Mac to pair, which folders coding agents can use and whether to sync chat history.</p><a class="pill" href="#questions">Read the details <span>↓</span></a></div></section>
+<section id="questions"><h2 class="reveal">Good to know.</h2>
+<details><summary>Does Screen Recording save a movie?</summary><p>The viewer streams the selected display as live H.264 video to your paired phone. It doesn’t save a movie. The Screen Recording permission also lets Tether capture still images for tasks. Result screenshots can remain in your conversation separately.</p></details>
+<details><summary>Can I ask about one part of the screen?</summary><p>In the iPhone viewer, choose the viewfinder, draw a rectangle and ask your question. Keep the window in place. A compatible AI assistant sees the selected area when it looks. The live viewer still shows the whole display.</p></details>
+<details><summary>Can I use Tether away from home?</summary><p>Yes. Pair on the same network first, then configure Away from Home on your Mac. Keep your Mac awake, online and running Tether. A sleeping Mac may be unreachable.</p></details>
+<details><summary>Which files can my phone see?</summary><p>The Files tab shows the folder you share with that phone. Transfers support regular files up to 32 MB each. Uploads need separate permission and cannot overwrite a file. Screen control and assistant requests have their own access, so pair only devices you trust.</p></details>
+<details><summary>Do I need an AI subscription?</summary><p>Simple actions like adjusting the volume or arranging windows run directly on your Mac. More complex requests use the assistant you configure. Your provider may charge for usage.</p></details>
+<details><summary>What leaves my devices?</summary><p>The phone sends text through an encrypted connection. The optional relay forwards encrypted messages. Depending on the task, your Mac may share prompts or screen content with your chosen AI provider.</p></details>
+<details><summary>Can I work hands-free?</summary><p>Start a voice session and speak naturally. Tether can take follow-up requests and supported spoken confirmations. Initial pairing, system permissions and some sensitive actions require manual approval.</p></details>
+<details><summary>How do I get the app?</summary><p>Build the open-source preview with Xcode 26 or newer. You’ll need macOS 26 and iOS 26. The <a href="setup.html">setup guide</a> walks you through signing and pairing. There’s no App Store build yet.</p></details>
+</section>
+<section class="source"><div class="reveal"><img src="orbit.svg" alt="" width="72" height="72"><div class="eyebrow">Twiss &nbsp; / &nbsp; MIT license</div><h2>Run it on your Mac.</h2><p>Build the preview from source, pair your iPhone and try “Open Notes.”</p><a class="pill primary" href="setup.html">Get started <span>↗</span></a><a class="try" href="https://github.com/twiss-io/tether">View on GitHub ↗</a></div></section>
+</main><footer><a class="brand" href="#home"><img src="orbit.svg" alt="">Tether</a><a href="https://github.com/twiss-io/tether/blob/main/docs/user-guide.md">User guide ↗</a><a href="https://github.com/twiss-io/tether/blob/main/docs/developer-guide.md">Developer guide ↗</a><a href="#home">Back to top ↑</a></footer>
+</body></html>

@@ -1,0 +1,63 @@
+#!/bin/sh
+# Build a local Tether.app. SIGN_IDENTITY=- explicitly selects ad hoc signing.
+set -eu
+cd "$(dirname "$0")/.."
+OUT=${TETHER_BUILD_DIR:-build}
+APP="$OUT/Tether.app"
+if [ "$(uname -s)" != Darwin ] || ! SDK=$(xcrun --sdk macosx --show-sdk-version) || [ "${SDK%%.*}" -lt 26 ]; then
+  echo "Tether needs macOS and the macOS 26 SDK or newer. Select Xcode 26+ in Xcode > Settings > Locations." >&2
+  exit 1
+fi
+
+# Use the same configuration for compilation and path discovery across SwiftPM versions.
+set -- -c release
+if [ -n "${SWIFTPM_SCRATCH_PATH:-}" ]; then set -- "$@" --scratch-path "$SWIFTPM_SCRATCH_PATH"; fi
+if [ "${TETHER_DISABLE_SANDBOX:-0}" = 1 ]; then set -- "$@" --disable-sandbox; fi
+swift build "$@"
+BIN=$(swift build "$@" --show-bin-path)
+mkdir -p "$OUT"
+STAGE=$(mktemp -d "$OUT/.tether-stage.XXXXXX")
+NEW="$STAGE/Tether.app"
+OLD="$STAGE/previous.app"
+cleanup() {
+  # Restore a displaced build on installation failure or interruption.
+  if [ -e "$OLD" ] && [ ! -e "$APP" ]; then
+    mv "$OLD" "$APP" || { echo "Previous build preserved at $OLD" >&2; return 1; }
+  fi
+  rm -rf "$STAGE"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+RES="$NEW/Contents/Resources"
+mkdir -p "$NEW/Contents/MacOS" "$RES/chrome-extension"
+cp "$BIN/TetherHelper" "$NEW/Contents/MacOS/"
+cp "$BIN/remote-hook" "$BIN/tether-tools" "$BIN/tether-brain" "$BIN/tether-chrome" "$RES/"
+cp chrome-extension/background.js chrome-extension/manifest.json chrome-extension/icon.png "$RES/chrome-extension/"
+cp Sources/TetherHelper/Info.plist "$NEW/Contents/"
+cp Sources/TetherHelper/AppIcon.icns "$RES/"
+plutil -lint "$NEW/Contents/Info.plist"
+
+ID=${SIGN_IDENTITY:-}
+if [ -z "$ID" ]; then
+  ID=$(security find-identity -v -p codesigning | awk '/"Apple Development:/ && !/CSSMERR_/ { print $2; exit }')
+  ID=${ID:--}
+fi
+if [ "$ID" = "-" ]; then
+  echo "Ad hoc local build. macOS may ask for permissions again after a rebuild."
+fi
+sign() { codesign --force --options runtime --timestamp=none -s "$ID" "$@"; }
+for P in remote-hook tether-chrome; do sign "$RES/$P"; done
+for P in tether-tools tether-brain; do sign --entitlements Sources/TetherHelper/Tether.entitlements "$RES/$P"; done
+sign --entitlements Sources/TetherHelper/Tether.entitlements "$NEW"
+for P in remote-hook tether-chrome tether-tools tether-brain; do codesign --verify --strict "$RES/$P"; done
+codesign --verify --deep --strict "$NEW"
+
+# The staging directory is on the destination volume. Move only verified bundles into place.
+if [ -L "$APP" ] || { [ -e "$APP" ] && [ ! -d "$APP/Contents" ]; }; then
+  echo "Refusing to replace unexpected path $APP" >&2
+  exit 1
+fi
+if [ -e "$APP" ]; then mv "$APP" "$OLD"; fi
+mv "$NEW" "$APP"
+echo "Built and verified $APP"

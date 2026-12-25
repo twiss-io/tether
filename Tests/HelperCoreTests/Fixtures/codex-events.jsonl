@@ -1,0 +1,7 @@
+{"type": "thread.started", "thread_id": "01a261c2-f2b9-7b22-8d98-37b2aa8942de"}
+{"type": "turn.started"}
+{"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": "I’ll check the folder’s files and count them."}}
+{"type": "item.started", "item": {"id": "item_1", "type": "command_execution", "command": "/bin/zsh -lc 'ls -la'", "aggregated_output": "(trimmed)", "exit_code": null, "status": "in_progress"}}
+{"type": "item.completed", "item": {"id": "item_1", "type": "command_execution", "command": "/bin/zsh -lc 'ls -la'", "aggregated_output": "(trimmed)", "exit_code": 0, "status": "completed"}}
+{"type": "item.completed", "item": {"id": "item_2", "type": "agent_message", "text": "This folder contains **4 files**:\n\n- `err.txt`\n- `notes.txt`\n- `out.jsonl`\n- `todo.md`"}}
+{"type": "turn.completed", "usage": {}}

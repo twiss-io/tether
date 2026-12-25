@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tether frame check</title>
+<style>body{margin:0}iframe{width:100vw;height:100vh;border:0;display:block}output{position:fixed;bottom:0;left:0;background:#101010;color:white;padding:12px;font:14px monospace;white-space:pre-wrap}</style>
+<iframe src="../index.html" title="Tether"></iframe><output>Warming up…</output>
+<script>
+const view=document.querySelector('iframe'), out=document.querySelector('output');
+view.addEventListener('load',()=>{
+ const w=view.contentWindow,d=view.contentDocument;
+ const canvas=d.querySelector('.sculpture canvas');
+ const gl=canvas.getContext('webgl2');
+ let frames=0, draws=0, last=-1, start=0;
+ if(gl){
+   const original=gl.drawElements;
+   gl.drawElements=function(...args){
+     if(last!==frames){draws++; last=frames}
+     return original.apply(this,args);
+   };
+ }
+ const results=[];
+ function measure(title,duration,move,next){
+  let stamp=0, intervals=[];
+  frames=draws=0;last=-1;
+  function tick(t){
+   if(!stamp) start=t;
+   else intervals.push(t-stamp);
+   stamp=t;frames++;
+   if(move)move((t-start)/duration);
+   if(t-start<duration){w.requestAnimationFrame(tick);return}
+   const hz=count=>(1000*count/(t-start)).toFixed(1);
+   const p95=intervals.sort((a,b)=>a-b)[Math.floor(intervals.length*.95)];
+   results.push(title+' · '+hz(intervals.length)+' fps · p95 '+p95.toFixed(1)+' ms'+(move?'':gl?' · WebGL '+hz(draws)+' fps':' · poster fallback'));
+   out.textContent=results.join('\n');
+   if(next) next();
+  }
+  w.requestAnimationFrame(tick);
+ }
+ const end=d.querySelector('#explore').offsetTop;
+ const offset=d.querySelector('#remote').offsetTop;
+ setTimeout(()=>measure('Orbit',3000,null,()=>measure('Scroll',7200,p=>w.scrollTo({top:end*p,behavior:'instant'}),()=>{
+    results.push('Slide '+d.querySelector('#remote').dataset.slide+' · overflow '+(d.documentElement.scrollWidth-w.innerWidth)+' px · '+w.innerWidth+' × '+w.innerHeight);
+    out.textContent=results.join('\n');
+    w.scrollTo({top:offset+w.innerHeight,behavior:'instant'});
+ })),3000);
+},{once:true});
+</script></html>

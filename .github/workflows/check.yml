@@ -1,0 +1,63 @@
+name: Tether checks
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    name: macOS tests and app bundle
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: xcodebuild -version && swift --version
+      - run: npm ci --prefix relay
+      - run: swift test --no-parallel
+      - run: SIGN_IDENTITY=- scripts/build-helper.sh
+      - run: build/Tether.app/Contents/MacOS/TetherHelper --check
+
+  iphone:
+    name: iOS and widgets
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodegen generate
+        working-directory: iOS
+      - name: Build without a signing identity
+        run: >
+          xcodebuild -project iOS/Tether.xcodeproj -scheme Tether
+          -configuration Release -destination 'generic/platform=iOS'
+          CODE_SIGNING_ALLOWED=NO build
+
+  web:
+    name: Relay and website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix relay
+      - run: npm test --prefix relay
+      - run: node art/bundle.mjs && node art/check.mjs
+        working-directory: website
+      - run: scripts/build-site.sh

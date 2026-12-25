@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>io.tethermac.helper</string>
+    <key>CFBundleName</key><string>Tether</string>
+    <key>CFBundleDisplayName</key><string>Tether</string>
+    <key>CFBundleExecutable</key><string>TetherHelper</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppleEventsUsageDescription</key><string>Tether controls apps on this Mac when you ask it to from your phone.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Tether reads and changes your calendar when you ask it to from your phone.</string>
+    <key>NSRemindersFullAccessUsageDescription</key><string>Tether reads and adds reminders when you ask it to from your phone.</string>
+    <key>NSContactsUsageDescription</key><string>Tether looks up people when you mention them in a request.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Hold ⌃⌥T and talk to your Mac.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Your words are recognised on this Mac, then carried out.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Tether lets your paired iPhone connect to this Mac over your network.</string>
+    <key>NSBonjourServices</key><array><string>_tethermac._tcp</string></array>
+</dict>
+</plist>

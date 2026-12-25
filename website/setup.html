@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get started with Tether — Twiss</title>
+<meta name="description" content="Build Tether from source for your Mac and iPhone. Pair, check permissions and try your first voice request.">
+<link rel="icon" href="orbit.svg"><link rel="stylesheet" href="site.css?v=7">
+<style>
+.setup p{max-width:56ch}
+.setup li h3{font-size:clamp(24px,4vw,38px)}
+.setup li a,.setup p a{text-decoration:underline;text-underline-offset:.2em;color:white}
+.setup pre{background:#0f141c;border:1px solid var(--line);padding:22px;border-radius:13px;white-space:pre-wrap;line-height:1.8}
+.setup pre code{font-size:14px}
+.setup ol{margin-top:54px}
+.setup .primary{margin-right:12px}
+</style>
+</head>
+<body class="setup">
+<header><a class="brand" href="index.html"><img src="orbit.svg" alt="">Tether</a><a class="pill" href="index.html">← Overview</a></header>
+<main><div class="eyebrow">Open source &nbsp; / &nbsp; Developer preview</div>
+<h1>Make the<br>connection.</h1>
+<p>Start with a Mac running macOS 26 and Xcode 26 or newer. To control it from an iPhone, you’ll also need iOS 26, XcodeGen and an Apple signing team.</p>
+<a class="pill primary" href="https://github.com/twiss-io/tether">Source on GitHub <span>↗</span></a>
+<a class="try" href="https://github.com/twiss-io/tether/blob/main/docs/developer-guide.md">Developer guide ↗</a>
+<ol>
+<li><h3>Build the Mac app</h3><p>Run these commands in Terminal. This builds a local copy for your Mac. Keep it at a stable path so macOS can recognize its permissions.</p>
+<pre><code>git clone https://github.com/twiss-io/tether.git
+cd tether
+scripts/build-helper.sh
+open build/Tether.app</code></pre>
+<p>Choose <b>Continue to Tether</b>. Keep Ask Before Acting on while you explore. Try typing “Open Notes” on your Mac first. Simple requests work without an AI account.</p></li>
+<li><h3>Add your iPhone</h3><p>Install <a href="https://github.com/yonaskolb/XcodeGen">XcodeGen</a>. From the same Terminal window, generate the project.</p>
+<pre><code>(cd iOS &amp;&amp; xcodegen generate)
+open iOS/Tether.xcodeproj</code></pre>
+<p>In Xcode, choose your team for Tether and TetherWidgets. Give both unique bundle IDs, with the widget ID ending in <code>.widgets</code> after the app ID. Choose the Tether scheme and your iPhone, then Run.</p></li>
+<li><h3>Pair on the same Wi-Fi</h3><p>Choose Pair a Phone from the Mac menu. Scan the code with Tether on iPhone, allow Local Network, compare the codes and approve on your Mac. Keep the pairing window open until you’re connected.</p></li>
+<li><h3>Give it a voice</h3><p>From Home, start hands-free and allow microphone and speech access. Say “Open Calendar.” Turn on Speak Replies if you want to hear answers. Choose an assistant in Settings → Brain for more complex work.</p></li>
+<li><h3>See what happened</h3><p>For the live viewer, grant Screen Recording on the Mac and reopen Tether. Choose Screen on your iPhone. Add Accessibility for remote input. You can enable file sharing separately under Phones &amp; Folders.</p></li>
+<li><h3>Go beyond Wi-Fi</h3><p>Optionally configure your own <a href="https://github.com/twiss-io/tether/tree/main/relay">relay</a> in Away from Home. Connect once on the local network, then try cellular while the Mac stays awake.</p></li>
+</ol>
+<a class="pill" href="https://github.com/twiss-io/tether/blob/main/docs/user-guide.md">Read the user guide ↗</a></main>
+</body></html>

@@ -1,0 +1,31 @@
+.build/
+build/
+.superpowers/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+.DS_Store
+private-captures/
+
+# Local files exchanged with a paired phone
+/Tether Shared/
+
+# Development data and signing material
+.swiftpm/
+.env
+.env.*
+*.password
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+*.provisionprofile
+*.xcuserstate
+node_modules/
+.wrangler/
+.dev.vars*
+/HANDOFF.md
+/generated_images/
+/docs/media/
+/docs/screenshots/
+/website/vendor/orbit-offline.js
