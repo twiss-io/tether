@@ -17,6 +17,10 @@ final class MenuController: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
+        if let appMenu = NSApp.mainMenu?.items.first?.submenu {
+            appMenu.insertItem(action("Check for Updates…", #selector(checkForUpdates), key: ""), at: 0)
+            appMenu.insertItem(.separator(), at: 1)
+        }
         updateIcon()
         runtime.onChange = { [weak self] in self?.refresh() }
         indicator.onStop = { [weak self] in Task { await self?.runtime.server?.stopScreen(byMacUser: true) } }
@@ -76,6 +80,14 @@ final class MenuController: NSObject, NSMenuDelegate {
             menu.addItem(disabled("Private · Voice, jobs and connections paused"))
             menu.addItem(action("Quit Tether", #selector(quit), key: "q"))
             return
+        }
+        if let release = runtime.updates.checker.available {
+            let title = runtime.updates.canInstall ? "Update Tether to" : "Download Tether"
+            let update = action("\(title) \(release.version)…", #selector(installUpdate), key: "")
+            update.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
+            menu.addItem(update)
+        } else {
+            menu.addItem(action("Check for Updates…", #selector(checkForUpdates), key: ""))
         }
         let live = action("Live: Talk While It Watches and Acts", #selector(toggleLive), key: "l")
         live.state = runtime.talk?.live == true ? .on : .off
@@ -187,6 +199,19 @@ final class MenuController: NSObject, NSMenuDelegate {
         guard let path = sender.representedObject as? String else { return }
         try? runtime.folders.remove(path)
         Task { await runtime.server?.pushStatus() }
+    }
+
+    @objc private func checkForUpdates() {
+        if !runtime.privateMode {
+            runtime.model.settingsTab = SettingsPane.updatesTab
+            runtime.updates.checker.check(manual: true)
+        }
+        MainWindow.show(runtime: runtime, pane: .settings)
+    }
+
+    @objc private func installUpdate() {
+        guard !runtime.privateMode else { return }
+        runtime.updates.performUpdate()
     }
 
     @objc private func openMain() { MainWindow.show(runtime: runtime) }

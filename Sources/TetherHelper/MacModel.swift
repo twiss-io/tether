@@ -9,6 +9,7 @@ import UserNotifications
 final class MacModel {
     let store = ConversationStore()
     var pane: Pane = .chats
+    var settingsTab = 0
     @ObservationIgnored unowned let runtime: HelperRuntime
     private(set) var syncPhones = Set(UserDefaults.standard.stringArray(forKey: "historyPhones") ?? [])
     func setSync(_ enabled: Bool, for key: Data) {

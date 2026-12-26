@@ -110,12 +110,11 @@ struct MainView: View {
         get { model.pane }
         nonmutating set { model.pane = newValue }
     }
-    @State private var settingsTab = 0
     @State private var connectedPhone: String?
     @State private var showTip = false
 
     private func openPhones() {
-        settingsTab = 2
+        model.settingsTab = 2
         selected = .settings
     }
 
@@ -205,6 +204,7 @@ struct MainView: View {
                 Button("Cancel", role: .cancel) {}
             } message: { Text("Leave the title blank to use the first message.") }
             .searchable(text: $query, placement: .sidebar, prompt: "Search conversations")
+            .safeAreaInset(edge: .bottom, spacing: 0) { SidebarUpdate(updates: runtime.updates) }
             .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -215,7 +215,7 @@ struct MainView: View {
                 case .automations: AutomationPane(model: model)
                 case .agents: AgentsPane(model: model)
                 case .memory: SmartMemoryPane(model: model)
-                case .settings: SettingsPane(runtime: runtime, selection: $settingsTab)
+                case .settings: SettingsPane(runtime: runtime, selection: $model.settingsTab)
                 }
             }
             .frame(minHeight: 0, maxHeight: .infinity)
@@ -535,6 +535,7 @@ private struct RoutineEditor: View {
 
 struct SettingsPane: View {
     let runtime: HelperRuntime
+    static let updatesTab = 5
     @Binding var tab: Int
 
     init(runtime: HelperRuntime, selection: Binding<Int>) {
@@ -549,13 +550,15 @@ struct SettingsPane: View {
         VStack(spacing: 0) {
             Picker("Settings section", selection: $tab) {
                 Text("Brain").tag(0); Text("Permissions").tag(1); Text("Phones & Folders").tag(2); Text("Usage").tag(3); Text("Voice").tag(4)
+                Text("Updates").tag(Self.updatesTab)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 560).padding(14)
+            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 640).padding(14)
             switch tab {
             case 0: ScrollView { BrainView(runtime: runtime).frame(maxWidth: .infinity) }
             case 1: SetupView(runtime: runtime, onClose: nil)
             case 2: PhonesView(runtime: runtime)
             case 4: Form { VoiceSettings() }.formStyle(.grouped)
+            case Self.updatesTab: UpdatesPane(updates: runtime.updates)
             default: UsageView(usage: runtime.usage)
             }
         }

@@ -27,6 +27,7 @@ final class HelperRuntime {
         defer { changingPrivacy = false; onChange?() }
         privateMode = enabled
         UserDefaults.standard.set(enabled, forKey: "privateMode")
+        updates.checker.setPaused(enabled)
         voice.suspended = enabled
         updatePower()
         if enabled {
@@ -45,6 +46,7 @@ final class HelperRuntime {
         }
     }
 
+    let updates = MacUpdates()
     let voice = MacVoice()
     private(set) var talk: MacTalk!
     private let power = PowerPolicy()
@@ -202,10 +204,17 @@ final class HelperRuntime {
             }
         }
         updatePower()
-        clock = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.runDueRoutines(); self?.updatePower() } }
+        clock = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.runDueRoutines()
+                self?.updatePower()
+                self?.updates.checker.check()
+            }
+        }
         await server.setOnChange { [weak self] in await MainActor.run { self?.onChange?() } }
         if privateMode { await setPrivate(true) }
         _ = try await server.start(port: Self.port)
+        updates.checker.setPaused(privateMode)
         if !privateMode { automations.start(); await useRelay() }
     }
 
@@ -229,6 +238,7 @@ final class HelperRuntime {
     }
 
     func stop() async {
+        updates.checker.setPaused(true)
         clock?.invalidate()
         power.release()
         if let inputMonitor { NSEvent.removeMonitor(inputMonitor) }
