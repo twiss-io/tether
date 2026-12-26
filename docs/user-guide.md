@@ -6,9 +6,15 @@ Tether runs actions on a Mac you control. The iPhone is a companion. If your Mac
 
 ## Start on your Mac
 
-This preview is distributed as source. Follow [Run your first request](../README.md#run-your-first-request) to build it. Open one copy of Tether. Its Orbit icon lives in the menu bar. Closing the main window leaves the helper running. Quit from the menu when you want to stop it.
+Install the [Mac app](https://tether.twiss.app/) or follow [Run your first request](../README.md#run-your-first-request) to build it from source. Open one copy of Tether. Its Orbit icon lives in the menu bar. Closing the main window leaves the helper running. Quit from the menu when you want to stop it.
 
 On first launch, read the permission descriptions and choose **Continue to Tether**. You can grant more access later. In **Chats**, type “Open Notes”. Next, try “Put Safari on the left and Notes on the right”. If you only need simple local actions, you can stop here.
+
+### Update Tether for Mac
+
+Tether checks GitHub for the latest stable Mac release on startup and every six hours. Checks send no chat, pairing or account data. Private Mode pauses checks. Open **Settings → Updates** to see the installed version, turn automatic checks off or check manually.
+
+When a newer version is ready, choose **Update** at the bottom of the sidebar or in the menu bar. Review **What’s new** in Settings. Finish active jobs and screen sessions before choosing to restart. The updater verifies the signed feed and installer before installing. If you built from source or the release has no update feed, **Download** opens the Mac installer in your browser instead. Version 1.0.0 users need to download a newer build once to get the checker.
 
 ### Permissions by task
 

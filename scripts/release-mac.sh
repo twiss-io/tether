@@ -40,14 +40,30 @@ fi
 OUT=build/release
 DMG="$OUT/Tether-$VERSION-arm64$SUFFIX.dmg"
 LOCK="$OUT/.release.lock"
+FEED="$OUT/Tether-$VERSION-arm64.appcast.xml"
 WORK=
+TETHER_SPARKLE_DIR=
 mkdir -p "$OUT"
 mkdir "$LOCK" 2>/dev/null || die "another release is running. If not, remove $LOCK"
-trap 'rm -rf "$LOCK" ${WORK:+"$WORK"}' EXIT
+trap 'rm -rf "$LOCK" ${WORK:+"$WORK"} ${TETHER_SPARKLE_DIR:+"$TETHER_SPARKLE_DIR"}' EXIT
 trap 'exit 1' HUP INT TERM
 [ ! -e "$DMG" ] || die "$DMG already exists. Move it away or use a new version"
 WORK=$(mktemp -d "$OUT/.release.XXXXXX")
 
+# Keep the update signing key separate from Apple credentials. Never silently rotate it.
+TETHER_SPARKLE_DIR=$(scripts/prepare-sparkle.sh)
+TOOLS="$TETHER_SPARKLE_DIR/bin"
+ACCOUNT=io.tethermac.helper
+if [ "$NOTARIZE" = 1 ]; then
+  [ ! -e "$FEED" ] || die "$FEED already exists"
+  TETHER_SPARKLE_PUBLIC_KEY=$("$TOOLS/generate_keys" --account "$ACCOUNT" -p) ||
+    die "Missing Sparkle key. See docs/mac-release.md before setting one up."
+  [ -n "$TETHER_SPARKLE_PUBLIC_KEY" ] || die "Missing public update key"
+else
+  # Packaging rehearsal only. This build cannot install production updates.
+  TETHER_SPARKLE_PUBLIC_KEY=$(openssl rand -base64 32)
+fi
+export TETHER_SPARKLE_DIR TETHER_SPARKLE_PUBLIC_KEY
 SIGN_IDENTITY="$ID" TETHER_TIMESTAMP=1 TETHER_VERSION="$VERSION" TETHER_BUILD_DIR="$WORK/app" scripts/build-helper.sh
 APP="$WORK/app/Tether.app"
 codesign --verify --deep --strict "$APP" || die "the app's signature is broken"
@@ -100,6 +116,34 @@ if [ "$NOTARIZE" != 0 ]; then
   # The same questions Gatekeeper asks on a downloader's Mac.
   spctl --assess --type execute -vv "$APP" || die "Gatekeeper would block the app"
   spctl --assess --type open --context context:primary-signature -vv "$WORK/Tether.dmg" || die "Gatekeeper would block the installer"
+fi
+
+# Sign the final stapled bytes. Pin the asset URL to this version even when Latest changes.
+if [ "$NOTARIZE" = 1 ]; then
+  SIGN="$TOOLS/sign_update"
+  SIG=$("$SIGN" --account "$ACCOUNT" -p "$WORK/Tether.dmg")
+  "$SIGN" --account "$ACCOUNT" --verify "$WORK/Tether.dmg" "$SIG"
+  SIZE=$(stat -f %z "$WORK/Tether.dmg")
+  cat >"$WORK/appcast.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Tether for Mac</title>
+    <sparkle:bundleIdentifier>io.tethermac.helper</sparkle:bundleIdentifier>
+    <item>
+      <title>Tether $VERSION</title>
+      <sparkle:version>$VERSION</sparkle:version>
+      <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/twiss-io/tether/releases/download/v$VERSION/Tether.dmg" length="$SIZE" type="application/octet-stream" sparkle:edSignature="$SIG" />
+    </item>
+  </channel>
+</rss>
+EOF
+  "$SIGN" --account "$ACCOUNT" "$WORK/appcast.xml"
+  "$SIGN" --account "$ACCOUNT" --verify "$WORK/appcast.xml"
+  mv "$WORK/appcast.xml" "$FEED"
+  echo "Upload $FEED as appcast.xml and the disk image as Tether.dmg to v$VERSION."
 fi
 
 mv "$WORK/Tether.dmg" "$DMG"

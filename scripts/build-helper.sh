@@ -13,6 +13,13 @@ fi
 set -- -c release
 if [ -n "${SWIFTPM_SCRATCH_PATH:-}" ]; then set -- "$@" --scratch-path "$SWIFTPM_SCRATCH_PATH"; fi
 if [ "${TETHER_DISABLE_SANDBOX:-0}" = 1 ]; then set -- "$@" --disable-sandbox; fi
+# Only signed release builds and the packaging smoke test opt into Sparkle.
+if [ -n "${TETHER_SPARKLE_PUBLIC_KEY:-}" ]; then
+  SPARKLE="${TETHER_SPARKLE_DIR:?Missing verified Sparkle distribution}/Sparkle.xcframework/macos-arm64_x86_64"
+  test -d "$SPARKLE/Sparkle.framework"
+  set -- "$@" -Xswiftc -DTETHER_SPARKLE -Xswiftc "-F$SPARKLE" -Xlinker "-F$SPARKLE" \
+    -Xlinker -rpath -Xlinker '@executable_path/../Frameworks'
+fi
 swift build "$@"
 BIN=$(swift build "$@" --show-bin-path)
 mkdir -p "$OUT"
@@ -41,6 +48,22 @@ if [ -n "${TETHER_VERSION:-}" ]; then
   plutil -replace CFBundleShortVersionString -string "$TETHER_VERSION" "$NEW/Contents/Info.plist"
   plutil -replace CFBundleVersion -string "$TETHER_VERSION" "$NEW/Contents/Info.plist"
 fi
+if [ -n "${TETHER_SPARKLE_PUBLIC_KEY:-}" ]; then
+  FRAMEWORK="$NEW/Contents/Frameworks/Sparkle.framework"
+  mkdir -p "$NEW/Contents/Frameworks"
+  ditto "$SPARKLE/Sparkle.framework" "$FRAMEWORK"
+  cp "$TETHER_SPARKLE_DIR/LICENSE" "$RES/Sparkle-LICENSE.txt"
+  PLIST="$NEW/Contents/Info.plist"
+  plutil -insert SUPublicEDKey -string "$TETHER_SPARKLE_PUBLIC_KEY" "$PLIST"
+  plutil -insert SUFeedURL -string 'https://github.com/twiss-io/tether/releases/latest/download/appcast.xml' "$PLIST"
+  for key in SUVerifyUpdateBeforeExtraction SURequireSignedFeed SURequireFeedBundleIdentifier; do
+    plutil -insert "$key" -bool YES "$PLIST"
+  done
+  plutil -insert SUSignedFeedFailureExpirationInterval -integer 0 "$PLIST"
+  for key in SUEnableAutomaticChecks SUAllowsAutomaticUpdates SUShowReleaseNotes; do
+    plutil -insert "$key" -bool NO "$PLIST"
+  done
+fi
 plutil -lint "$NEW/Contents/Info.plist"
 
 ID=${SIGN_IDENTITY:-}
@@ -49,12 +72,24 @@ if [ -z "$ID" ]; then
   ID=${ID:--}
 fi
 if [ "$ID" = "-" ]; then
+  if [ -n "${TETHER_SPARKLE_PUBLIC_KEY:-}" ]; then
+    echo "Sparkle needs a signing identity shared by the app and its framework." >&2
+    exit 1
+  fi
   echo "Ad hoc local build. macOS may ask for permissions again after a rebuild."
 fi
 # Notarization needs Apple's secure timestamp, which needs a network. Local builds work offline.
 STAMP=--timestamp=none
 if [ "${TETHER_TIMESTAMP:-0}" = 1 ]; then STAMP=--timestamp; fi
 sign() { codesign --force --options runtime "$STAMP" -s "$ID" "$@"; }
+if [ -n "${TETHER_SPARKLE_PUBLIC_KEY:-}" ]; then
+  INNER="$FRAMEWORK/Versions/Current"
+  sign "$INNER/XPCServices/Downloader.xpc"
+  sign "$INNER/XPCServices/Installer.xpc"
+  sign "$INNER/Autoupdate"
+  sign "$INNER/Updater.app"
+  sign "$FRAMEWORK"
+fi
 for P in remote-hook tether-chrome; do sign "$RES/$P"; done
 for P in tether-tools tether-brain; do sign --entitlements Sources/TetherHelper/Tether.entitlements "$RES/$P"; done
 sign --entitlements Sources/TetherHelper/Tether.entitlements "$NEW"
