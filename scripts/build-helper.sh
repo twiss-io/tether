@@ -36,6 +36,11 @@ cp "$BIN/remote-hook" "$BIN/tether-tools" "$BIN/tether-brain" "$BIN/tether-chrom
 cp chrome-extension/background.js chrome-extension/manifest.json chrome-extension/icon.png "$RES/chrome-extension/"
 cp Sources/TetherHelper/Info.plist "$NEW/Contents/"
 cp Sources/TetherHelper/AppIcon.icns "$RES/"
+# Releases stamp their version before signing. Local builds keep the one in Info.plist.
+if [ -n "${TETHER_VERSION:-}" ]; then
+  plutil -replace CFBundleShortVersionString -string "$TETHER_VERSION" "$NEW/Contents/Info.plist"
+  plutil -replace CFBundleVersion -string "$TETHER_VERSION" "$NEW/Contents/Info.plist"
+fi
 plutil -lint "$NEW/Contents/Info.plist"
 
 ID=${SIGN_IDENTITY:-}
@@ -46,7 +51,10 @@ fi
 if [ "$ID" = "-" ]; then
   echo "Ad hoc local build. macOS may ask for permissions again after a rebuild."
 fi
-sign() { codesign --force --options runtime --timestamp=none -s "$ID" "$@"; }
+# Notarization needs Apple's secure timestamp, which needs a network. Local builds work offline.
+STAMP=--timestamp=none
+if [ "${TETHER_TIMESTAMP:-0}" = 1 ]; then STAMP=--timestamp; fi
+sign() { codesign --force --options runtime "$STAMP" -s "$ID" "$@"; }
 for P in remote-hook tether-chrome; do sign "$RES/$P"; done
 for P in tether-tools tether-brain; do sign --entitlements Sources/TetherHelper/Tether.entitlements "$RES/$P"; done
 sign --entitlements Sources/TetherHelper/Tether.entitlements "$NEW"

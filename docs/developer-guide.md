@@ -191,5 +191,5 @@ Check the setup link and mobile layout after deployment. If a release fails, red
 
 1. Start from a clean checkout, run the checks above and record the commit, environment and hardware tested. Keep test failures and unverified cases visible.
 2. Review staged paths, executable modes, third-party notices and generated assets. Never publish a development machine’s private captures, files shared with a phone, local environment, relay credentials or signing profiles.
-3. Publish a source preview with explicit build requirements. If distributing binaries later, verify signing and entitlements, complete Mac notarization and stapling, validate update behavior and test iOS distribution with the intended team and profiles.
+3. Publish a source preview with explicit build requirements. For the Mac installer, follow [the Mac release guide](mac-release.md). Test iOS distribution with the intended team and profiles.
 4. Document known limitations, a rollback path and any storage migrations. Verify all public links from a signed-out session.
