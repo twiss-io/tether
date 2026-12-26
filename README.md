@@ -6,7 +6,7 @@
 
 [See the interactive story](https://tether.twiss.app/) · [Get started](https://tether.twiss.app/setup) · [User guide](docs/user-guide.md) · [Developer guide](docs/developer-guide.md) · [MIT license](LICENSE)
 
-**Open-source developer preview.** Build both apps from source. The project does not include a notarized Mac installer, an App Store release, a hosted relay or any AI credentials. The web demos use sample data. They never connect to your desktop.
+**[Download Tether for Mac](https://github.com/twiss-io/tether/releases/latest/download/Tether.dmg)** (Apple silicon, macOS 26 or newer). The Mac app is signed and notarized. The iPhone companion is not on the App Store yet, so you build it from source. The project does not include a hosted relay or any AI credentials. The web demos use sample data. They never connect to your desktop.
 
 ## A day with Tether
 
@@ -29,7 +29,7 @@ At your desk, **Control–Option–T** starts voice input. Try “Open Notes” 
 
 | Component | Requirements |
 | --- | --- |
-| Mac | macOS 26 or newer, Xcode 26 or newer with its command-line tools selected |
+| Mac | Apple silicon and macOS 26 or newer. To build from source, Xcode 26 or newer with its command-line tools selected |
 | iPhone companion | iOS 26 or newer, [XcodeGen](https://github.com/yonaskolb/XcodeGen), a signing team and distinct app and widget identifiers |
 | Local pairing | Both devices on a network that allows direct connections |
 | Optional AI | A supported assistant configured in Settings → Brain. Coding jobs need the corresponding local CLI and its own sign-in |
@@ -37,7 +37,11 @@ At your desk, **Control–Option–T** starts voice input. Try “Open Notes” 
 
 ## Run your first request
 
-### 1. Build the Mac app
+### 1. Install the Mac app
+
+[Download Tether.dmg](https://github.com/twiss-io/tether/releases/latest/download/Tether.dmg), open it and drag Tether to Applications. There is no automatic updater yet, so check [releases](https://github.com/twiss-io/tether/releases) for new versions.
+
+Or build it from source:
 
 ```sh
 git clone https://github.com/twiss-io/tether.git
@@ -49,7 +53,7 @@ open build/Tether.app
 
 The build script looks for a local Apple Development identity and can fall back to ad hoc signing. The check launches the executable in isolation, checks bundled files and renders the Orbit mark offscreen. It does not make a live connection.
 
-Keep one copy at a stable location. To install under Applications, quit Tether and move the built app there before granting permissions. Use the menu bar icon to reopen the window. Click **Continue to Tether** if you want to postpone optional permissions.
+Keep one copy at a stable location. To install your own build under Applications, quit Tether and move the built app there before granting permissions. Use the menu bar icon to reopen the window. Click **Continue to Tether** if you want to postpone optional permissions.
 
 Type **Open Notes** in Chats. If Notes opens, try voice. Simple commands work locally. Tasks that need a model depend on your assistant, network and provider plan.
 
