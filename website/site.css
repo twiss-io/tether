@@ -170,7 +170,7 @@ footer{font-size:12px}
 .hero h1 span:last-child{background:linear-gradient(178deg,#fff 12%,#adbbd1 80%);color:transparent;background-clip:text;-webkit-background-clip:text;animation-delay:.07s}
 @keyframes unveil{from{clip-path:inset(100% 0 0);transform:translateY(45%)}to{clip-path:inset(-12%);transform:none}}
 .intro{animation:none;transform:translateY(calc(var(--travel)*-80px));opacity:clamp(0,1 - var(--travel)*1.55,1)}
-.intro p,.intro a,.sculpture,body:has(.hero)>header{animation:enter .88s .14s both}
+.intro p,.intro a,.intro .needs,.sculpture,body:has(.hero)>header{animation:enter .88s .14s both}
 .drawing .intro h1 span,.drawing .intro p,.drawing .intro a,.drawing>header,.drawing .sculpture{animation-play-state:paused}
 .sculpture{animation-name:appear}
 @keyframes appear{from{opacity:0;scale:.65;rotate:-12deg}to{opacity:1;scale:1;rotate:0deg}}
@@ -222,3 +222,4 @@ footer{flex-wrap:wrap;gap:20px}
 }
 @media(max-height:745px) and (max-width:800px){.edition{display:none}}
 @media(prefers-reduced-motion:reduce){.print{transform:none}}
+.needs{display:block;margin-top:18px;font-size:13px;color:#c3cad8}

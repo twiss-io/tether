@@ -1,6 +1,6 @@
 # Reporting a security issue
 
-Tether is a source preview. Fixes target the current main branch. There is no designated long-term support branch yet.
+Tether is an early release. Fixes target the current main branch and the next Mac release. There is no designated long-term support branch yet.
 
 Use [GitHub private vulnerability reporting](https://github.com/twiss-io/tether/security/advisories/new) for issues involving device access, pairing, data exposure, approvals, the extension or the relay. If reporting is unavailable, open a public issue requesting a private channel without describing the vulnerability.
 
