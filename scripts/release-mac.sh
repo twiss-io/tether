@@ -3,7 +3,7 @@
 #   scripts/release-mac.sh 1.0.0
 # Nothing is uploaded except to Apple's notary service. No secret is read from or written to the checkout:
 # the Developer ID certificate and the notary credentials stay in this Mac's keychain.
-#   TETHER_TEAM_ID         Apple team that must sign the release (required for notarization)
+#   TETHER_TEAM_ID         Apple team that must sign the release (10-character Team ID, default TY2Z45B6BK)
 #   TETHER_NOTARY_PROFILE  notarytool keychain profile (default: tether-notary)
 #   TETHER_NOTARIZE=0      rehearsal: any signing identity, nothing sent to the notary, not for distribution
 set -eu
@@ -13,9 +13,10 @@ die() { echo "error: $*" >&2; exit 1; }
 VERSION=${1:-}
 printf '%s\n' "$VERSION" | awk 'NR == 1 && /^[0-9]+\.[0-9]+\.[0-9]+$/ { ok = 1 } NR > 1 { ok = 0 } END { exit !ok }' ||
   die "give a version like 1.0.0: scripts/release-mac.sh <version>"
-TEAM=${TETHER_TEAM_ID:-}
+TEAM=${TETHER_TEAM_ID:-TY2Z45B6BK}
 PROFILE=${TETHER_NOTARY_PROFILE:-tether-notary}
 NOTARIZE=${TETHER_NOTARIZE:-1}
+case "$NOTARIZE" in 0|1) ;; *) die "TETHER_NOTARIZE must be 0 (rehearsal) or 1, not '$NOTARIZE'" ;; esac
 [ "$(uname -m)" = arm64 ] || die "releases are built on Apple silicon"
 
 # Every check that can fail cheaply runs before the build.
@@ -24,8 +25,10 @@ if [ "$NOTARIZE" = 0 ]; then
   [ -n "$ID" ] && [ "$ID" != - ] || die "a rehearsal needs a signing identity in the keychain"
   SUFFIX=-rehearsal
 else
-  [ -n "$TEAM" ] || die "set TETHER_TEAM_ID to the signing team's 10-character Apple Team ID"
-  [ -z "$(git status --porcelain)" ] || die "commit or stash your changes first: a release must match a commit"
+  CHANGES=$(git status --porcelain) || die "this is not a git checkout: a release must match a commit"
+  [ -z "$CHANGES" ] || die "commit or stash your changes first: a release must match a commit"
+  git fetch -q origin main || die "could not fetch origin/main to compare with"
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] || die "this is not the latest origin/main. Merge first, then pull main"
   # The team comes from the certificate name, so another company's identity on this Mac is never picked.
   ID=$(security find-identity -v -p codesigning | awk -v team="($TEAM)\"" '/"Developer ID Application:/ && !/CSSMERR_/ && index($0, team) { print $2; exit }')
   [ -n "$ID" ] || die "no Developer ID Application certificate for team $TEAM in the keychain. See docs/mac-release.md"
@@ -36,20 +39,26 @@ fi
 
 OUT=build/release
 DMG="$OUT/Tether-$VERSION-arm64$SUFFIX.dmg"
-[ ! -e "$DMG" ] || die "$DMG already exists. Move it away or use a new version"
+LOCK="$OUT/.release.lock"
+WORK=
 mkdir -p "$OUT"
-WORK=$(mktemp -d "$OUT/.release.XXXXXX")
-trap 'rm -rf "$WORK"' EXIT
+mkdir "$LOCK" 2>/dev/null || die "another release is running. If not, remove $LOCK"
+trap 'rm -rf "$LOCK" ${WORK:+"$WORK"}' EXIT
 trap 'exit 1' HUP INT TERM
+[ ! -e "$DMG" ] || die "$DMG already exists. Move it away or use a new version"
+WORK=$(mktemp -d "$OUT/.release.XXXXXX")
 
 SIGN_IDENTITY="$ID" TETHER_TIMESTAMP=1 TETHER_VERSION="$VERSION" TETHER_BUILD_DIR="$WORK/app" scripts/build-helper.sh
 APP="$WORK/app/Tether.app"
+codesign --verify --deep --strict "$APP" || die "the app's signature is broken"
+BUILT=$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Contents/Info.plist")
+[ "$BUILT" = "$VERSION" ] || die "the app says version $BUILT, not $VERSION"
 
 # Each executable needs the same team, the hardened runtime and a secure timestamp, or Apple refuses it.
 BUILT_TEAM=
 for F in "$APP" "$APP/Contents/Resources/remote-hook" "$APP/Contents/Resources/tether-chrome" \
          "$APP/Contents/Resources/tether-tools" "$APP/Contents/Resources/tether-brain"; do
-  INFO=$(codesign -dvv "$F" 2>&1)
+  INFO=$(codesign -dvv "$F" 2>&1) || die "$F is not signed"
   T=$(printf '%s\n' "$INFO" | sed -n 's/^TeamIdentifier=//p')
   BUILT_TEAM=${BUILT_TEAM:-$T}
   [ "$T" = "$BUILT_TEAM" ] || die "$F is signed by team $T, not $BUILT_TEAM"
@@ -57,7 +66,7 @@ for F in "$APP" "$APP/Contents/Resources/remote-hook" "$APP/Contents/Resources/t
   printf '%s\n' "$INFO" | grep -q '^Timestamp=' || die "$F has no secure timestamp"
 done
 [ "$NOTARIZE" = 0 ] || [ "$BUILT_TEAM" = "$TEAM" ] || die "signed by team $BUILT_TEAM, not $TEAM"
-"$APP/Contents/MacOS/TetherHelper" --check
+"$APP/Contents/MacOS/TetherHelper" --check || die "the app failed its launch check"
 
 # notarytool can exit 0 for a refused build, so read the status and print Apple's log when it isn't accepted.
 notarize() {
@@ -74,7 +83,7 @@ notarize() {
 if [ "$NOTARIZE" != 0 ]; then
   ditto -c -k --keepParent "$APP" "$WORK/Tether.zip"
   notarize "$WORK/Tether.zip"
-  xcrun stapler staple "$APP"
+  xcrun stapler staple "$APP" || die "Apple accepted the app, but its ticket could not be attached"
 fi
 
 mkdir "$WORK/image"
@@ -86,15 +95,15 @@ codesign --verify --strict "$WORK/Tether.dmg"
 
 if [ "$NOTARIZE" != 0 ]; then
   notarize "$WORK/Tether.dmg"
-  xcrun stapler staple "$WORK/Tether.dmg"
-  xcrun stapler validate "$WORK/Tether.dmg"
+  xcrun stapler staple "$WORK/Tether.dmg" || die "Apple accepted the installer, but its ticket could not be attached"
+  xcrun stapler validate "$WORK/Tether.dmg" || die "the installer's ticket is not valid"
   # The same questions Gatekeeper asks on a downloader's Mac.
-  spctl --assess --type execute -vv "$APP"
-  spctl --assess --type open --context context:primary-signature -vv "$WORK/Tether.dmg"
+  spctl --assess --type execute -vv "$APP" || die "Gatekeeper would block the app"
+  spctl --assess --type open --context context:primary-signature -vv "$WORK/Tether.dmg" || die "Gatekeeper would block the installer"
 fi
 
 mv "$WORK/Tether.dmg" "$DMG"
 echo
 if [ "$NOTARIZE" = 0 ]; then echo "Rehearsal only, not notarized. Don't share: $DMG"
-else echo "Ready to share: $DMG"; fi
+else echo "Ready to share: $DMG (commit $(git rev-parse --short HEAD))"; fi
 shasum -a 256 "$DMG"
