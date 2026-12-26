@@ -39,7 +39,7 @@ At your desk, **Control–Option–T** starts voice input. Try “Open Notes” 
 
 ### 1. Install the Mac app
 
-[Download Tether.dmg](https://github.com/twiss-io/tether/releases/latest/download/Tether.dmg), open it and drag Tether to Applications. There is no automatic updater yet, so check [releases](https://github.com/twiss-io/tether/releases) for new versions.
+[Download Tether.dmg](https://github.com/twiss-io/tether/releases/latest/download/Tether.dmg), open it and drag Tether to Applications. From version 1.0.1, Tether tells you about new versions and can install them. If you have 1.0.0, download the newer version once.
 
 Or build it from source:
 
